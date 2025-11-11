@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  # 🟢 Servicio principal: API de Node.js
+  web:
+    build: .                            # Usa el Dockerfile del proyecto
+    container_name: api_orquestacion    # Nombre del contenedor
+    ports:
+      - "3000:3000"                     # Expone el puerto 3000 afuera
+    env_file:
+      - .env                            # Lee las variables de entorno
+    depends_on:
+      - mongo                           # Espera a que MongoDB esté lista
+    networks:
+      - red_docker                      # Red interna compartida
+
+  # 🟣 Servicio de base de datos MongoDB
+  mongo:
+    image: mongo:7                      # Usa la imagen oficial de MongoDB
+    container_name: mongo_orquestacion
+    restart: always                     # Reinicia automáticamente si se cae
+    ports:
+      - "27017:27017"                   # Exponer puerto (opcional, útil si usás MongoDB Compass)
+    volumes:
+      - mongo_data:/data/db             # Volumen persistente
+    networks:
+      - red_docker                      # Misma red que la API
+
+# 🧱 Declaración de volumen persistente (guarda la base de datos)
+volumes:
+  mongo_data:
+
+# 🌐 Red interna para conectar los servicios
+networks:
+  red_docker:
+    driver: bridge
